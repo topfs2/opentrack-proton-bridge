@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "opentrack-npclient-dll"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "Zero-exe Windows/Wine NPClient64.dll & FreeTrackClient64.dll bridge for OpenTrack UDP"
+repository = "https://github.com/topfs2/opentrack-proton-bridge"
+
+[lib]
+name = "NPClient64"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unimplemented = "deny"

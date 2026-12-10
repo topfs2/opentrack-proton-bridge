@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build & Publish Linux Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 cross-linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl, x86_64-pc-windows-gnu
+
+      - name: Build static Linux binary (with embedded NPClient64.dll)
+        run: cargo build --release --target x86_64-unknown-linux-musl
+
+      - name: Package release archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist/opentrack-proton-bridge
+          cp target/x86_64-unknown-linux-musl/release/opentrack-proton-bridge dist/opentrack-proton-bridge/
+          cp README.md LICENSE-MIT LICENSE-APACHE dist/opentrack-proton-bridge/
+          tar -C dist -czf "opentrack-proton-bridge-${TAG}-x86_64-linux-musl.tar.gz" opentrack-proton-bridge
+          sha256sum "opentrack-proton-bridge-${TAG}-x86_64-linux-musl.tar.gz" > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG}" \
+            "opentrack-proton-bridge-${TAG}-x86_64-linux-musl.tar.gz" \
+            SHA256SUMS.txt \
+            --title "opentrack-proton-bridge ${TAG}" \
+            --generate-notes

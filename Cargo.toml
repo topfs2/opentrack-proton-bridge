@@ -1,0 +1,33 @@
+[workspace]
+exclude = ["dll"]
+
+[package]
+name = "opentrack-proton-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "Seamless TrackIR & FreeTrack head tracking for Windows sims on Wine/Proton via OpenTrack UDP — drop-in DLLs with Steam prefix auto-discovery"
+readme = "README.md"
+repository = "https://github.com/topfs2/opentrack-proton-bridge"
+keywords = ["opentrack", "trackir", "freetrack", "proton", "wine"]
+categories = ["command-line-utilities", "games"]
+
+[[bin]]
+name = "opentrack-proton-bridge"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+thiserror = "2.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unimplemented = "deny"
+dbg_macro = "warn"
